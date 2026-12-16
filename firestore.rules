@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    // غيّر الإيميل ده لإيميل المدير (حروف صغيرة)
+    function owner() { return signed() && request.auth.token.email == 'OWNER_EMAIL_HERE'; }
+
+    match /sales/{id} {
+      allow read: if owner() || (signed() && resource.data.uid == request.auth.uid);
+      allow create: if signed() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if owner();
+    }
+    match /stock/{id} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.keys().hasOnly(['qty']);
+      allow update: if owner() || (signed() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['qty']));
+      allow delete: if owner();
+    }
+  }
+}

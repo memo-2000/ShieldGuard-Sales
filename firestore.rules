@@ -2,8 +2,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signed() { return request.auth != null; }
-    // mohammed5434334@gmail.com
-    function owner() { return signed() && request.auth.token.email == mohammed5434334@gmail.com; }
+    // غيّر الإيميل ده لإيميل المدير (حروف صغيرة)
+    function owner() { return signed() && request.auth.token.email == 'OWNER_EMAIL_HERE'; }
 
     match /sales/{id} {
       allow read: if owner() || (signed() && resource.data.uid == request.auth.uid);
